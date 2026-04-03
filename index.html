@@ -2,154 +2,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DesiCart Premium</title>
+<title>DesiCart PRO</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-body {
- margin:0;
- font-family:Poppins, sans-serif;
- background:linear-gradient(135deg,#0f0f0f,#1c1c1c);
- color:#fff;
-}
-header {
- text-align:center;
- padding:15px;
- font-size:34px;
- font-family:'Playfair Display';
- letter-spacing:2px;
-}
-.products {
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:20px;
- padding:20px;
-}
-.card {
- background:rgba(255,255,255,0.05);
- backdrop-filter:blur(10px);
- padding:15px;
- border-radius:20px;
- text-align:center;
- transition:0.3s;
-}
-.card:hover { transform:scale(1.05); }
-.card img { width:100%; border-radius:10px; }
-button {
- margin-top:10px;
- padding:10px 15px;
- border:none;
- border-radius:8px;
- background:linear-gradient(45deg,#ff9800,#ff5722);
- color:#fff;
- cursor:pointer;
- font-weight:600;
-}
-#cartBtn {
- position:fixed;
- top:20px;
- right:20px;
- background:#ff9800;
- padding:10px 15px;
- border-radius:50px;
- cursor:pointer;
-}
-#cart {
- position:fixed;
- right:-350px;
- top:0;
- width:320px;
- height:100%;
- background:#111;
- padding:20px;
- overflow:auto;
- transition:0.4s;
-}
-#cart.open { right:0; }
-input, textarea {
- width:100%;
- margin-top:10px;
- padding:8px;
- border-radius:5px;
- border:none;
-}
-</style>
+body{margin:0;font-family:Poppins;background:linear-gradient(135deg,#0f0f0f,#1c1c1c);color:#fff}
+header{text-align:center;padding:15px;font-size:34px;font-family:'Playfair Display'}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:20px}
+.card{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);padding:15px;border-radius:20px;text-align:center;transition:.3s;cursor:pointer}
+.card:hover{transform:scale(1.05)}
+.card img{width:100%;border-radius:10px}
+button{margin-top:10px;padding:10px;border:none;border-radius:8px;background:#ff9800;color:#000;font-weight:600;cursor:pointer}
+button:active{background:#000;color:#fff}
+#cartBtn{position:fixed;top:20px;right:20px;background:#ff9800;padding:10px 15px;border-radius:50px;cursor:pointer}
+#cart{position:fixed;right:-350px;top:0;width:320px;height:100%;background:#111;padding:20px;transition:.4s;overflow:auto}
+#cart.open{right:0}
+.closeCart{background:red;color:#fff;width:100%}
+.qty{display:flex;justify-content:center;gap:10px;margin-top:5px}
+.qty button{padding:5px 10px}/* Popup */ #popup{position:fixed;top:0;left:0;width:100%;height:100%;display:none;background:rgba(0,0,0,0.8);align-items:center;justify-content:center} .popup-content{background:#1c1c1c;padding:20px;border-radius:20px;width:300px;text-align:center;animation:fade .3s} @keyframes fade{from{opacity:0;transform:scale(.8)}to{opacity:1}}
+
+/* Invoice */ #invoice{display:none;background:#fff;color:#000;padding:20px;margin:20px;border-radius:10px} </style>
+
 </head>
 <body>
-<header>DesiCart 🛒</header><div id="cartBtn" onclick="toggleCart()">Cart 🛒</div><div class="products">
-<div class="card">
+<header>DesiCart PRO 🛒</header>
+<div id="cartBtn" onclick="toggleCart()">Cart 🛒</div><div class="products">
+<div class="card" onclick="openPopup('Shoes',999,'https://via.placeholder.com/300')">
 <img src="https://via.placeholder.com/200">
-<h3>Premium Shoes</h3>
-<p>₹999</p>
-<button onclick="addToCart('Premium Shoes',999)">Add</button>
-</div><div class="card">
-<img src="https://via.placeholder.com/200">
-<h3>Luxury Watch</h3>
-<p>₹1999</p>
-<button onclick="addToCart('Luxury Watch',1999)">Add</button>
+<h3>Shoes</h3><p>₹999</p>
+<button onclick="event.stopPropagation();addToCart('Shoes',999)">Add</button>
 </div>
 </div><div id="cart">
-<h2>Your Cart</h2>
+<button class="closeCart" onclick="toggleCart()">Close ❌</button>
+<h2>Cart</h2>
 <ul id="cartItems"></ul>
-<h3 id="total"></h3><h3>Details</h3>
+<h3 id="total"></h3>
 <input id="name" placeholder="Name">
 <input id="phone" placeholder="Phone">
-<textarea id="address" placeholder="Address"></textarea><button onclick="orderWhatsApp()">WhatsApp Order</button> <button onclick="orderEmail()">Email Order</button>
+<textarea id="address" placeholder="Address"></textarea>
+<button onclick="generateInvoice()">Generate Bill</button>
+<button onclick="orderWhatsApp()">WhatsApp</button>
+</div><div id="popup" onclick="closePopup()">
+<div class="popup-content" onclick="event.stopPropagation()">
+<img id="pImg"><h3 id="pName"></h3><p id="pPrice"></p>
+<button onclick="addFromPopup()">Add to Cart</button>
+</div>
+</div><div id="invoice"></div><script>
+let cart=JSON.parse(localStorage.getItem('cart'))||[];let current={};
+function toggleCart(){cartBox=document.getElementById('cart');cartBox.classList.toggle('open')}
+function addToCart(n,p){cart.push({n,p,q:1});save();render()}
+function save(){localStorage.setItem('cart',JSON.stringify(cart))}
+function render(){let list=document.getElementById('cartItems');list.innerHTML='';let total=0;
+cart.forEach((i,idx)=>{let li=document.createElement('li');
+li.innerHTML=`${i.n} ₹${i.p} x${i.q}
+<div class='qty'>
+<button onclick='changeQty(${idx},-1)'>-</button>
+<button onclick='changeQty(${idx},1)'>+</button>
+<button onclick='removeItem(${idx})'>❌</button>
+</div>`;
+list.appendChild(li);total+=i.p*i.q});
+document.getElementById('total').innerText='Total ₹'+total}
+function changeQty(i,v){cart[i].q+=v;if(cart[i].q<=0)cart.splice(i,1);save();render()}
+function removeItem(i){cart.splice(i,1);save();render()}
 
-</div><script>
-let cart = JSON.parse(localStorage.getItem('cart')) || [];
+function openPopup(n,p,img){current={n,p};document.getElementById('popup').style.display='flex';pName.innerText=n;pPrice.innerText='₹'+p;pImg.src=img}
+function closePopup(){popup.style.display='none'}
+function addFromPopup(){addToCart(current.n,current.p);closePopup()}
 
-function toggleCart(){
- document.getElementById('cart').classList.toggle('open');
-}
+function generateInvoice(){let html='<h2>Invoice</h2>';let total=0;
+cart.forEach(i=>{html+=`${i.n} x${i.q} = ₹${i.p*i.q}<br>`;total+=i.p*i.q});
+html+=`<h3>Total ₹${total}</h3>`;document.getElementById('invoice').style.display='block';document.getElementById('invoice').innerHTML=html}
 
-function addToCart(name, price){
- cart.push({name, price});
- localStorage.setItem('cart', JSON.stringify(cart));
- renderCart();
-}
+function orderWhatsApp(){let msg='Order:%0A';cart.forEach(i=>{msg+=i.n+' x'+i.q+'%0A'});
+window.open(`https://wa.me/91XXXXXXXXXX?text=${msg}`)}
 
-function renderCart(){
- let list = document.getElementById('cartItems');
- list.innerHTML='';
- let total = 0;
- cart.forEach((item,index)=>{
-  let li=document.createElement('li');
-  li.innerHTML=`${item.name} - ₹${item.price} <button onclick="removeItem(${index})">❌</button>`;
-  list.appendChild(li);
-  total+=item.price;
- });
- document.getElementById('total').innerText='Total: ₹'+total;
-}
-
-function removeItem(i){
- cart.splice(i,1);
- localStorage.setItem('cart', JSON.stringify(cart));
- renderCart();
-}
-
-function orderWhatsApp(){
- let name=document.getElementById('name').value;
- let phone=document.getElementById('phone').value;
- let address=document.getElementById('address').value;
- let msg='Order:%0A';
- cart.forEach(item=>{
-  msg+=item.name+' - ₹'+item.price+'%0A';
- });
- msg+=`%0AName:${name}%0APhone:${phone}%0AAddress:${address}`;
- window.open(`https://wa.me/91XXXXXXXXXX?text=${msg}`,'_blank');
-}
-
-function orderEmail(){
- let name=document.getElementById('name').value;
- let address=document.getElementById('address').value;
- let msg='Order:\n';
- cart.forEach(item=>{
-  msg+=item.name+' - ₹'+item.price+'\n';
- });
- msg+=`\nName:${name}\nAddress:${address}`;
- window.location.href=`mailto:your@email.com?subject=Order&body=${msg}`;
-}
-
-renderCart();
+render();
 </script></body>
 </html>
