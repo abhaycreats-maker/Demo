@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DesiCart Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+body {
+ margin:0;
+ font-family:Poppins, sans-serif;
+ background:linear-gradient(135deg,#0f0f0f,#1c1c1c);
+ color:#fff;
+}
+header {
+ text-align:center;
+ padding:15px;
+ font-size:34px;
+ font-family:'Playfair Display';
+ letter-spacing:2px;
+}
+.products {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+ padding:20px;
+}
+.card {
+ background:rgba(255,255,255,0.05);
+ backdrop-filter:blur(10px);
+ padding:15px;
+ border-radius:20px;
+ text-align:center;
+ transition:0.3s;
+}
+.card:hover { transform:scale(1.05); }
+.card img { width:100%; border-radius:10px; }
+button {
+ margin-top:10px;
+ padding:10px 15px;
+ border:none;
+ border-radius:8px;
+ background:linear-gradient(45deg,#ff9800,#ff5722);
+ color:#fff;
+ cursor:pointer;
+ font-weight:600;
+}
+#cartBtn {
+ position:fixed;
+ top:20px;
+ right:20px;
+ background:#ff9800;
+ padding:10px 15px;
+ border-radius:50px;
+ cursor:pointer;
+}
+#cart {
+ position:fixed;
+ right:-350px;
+ top:0;
+ width:320px;
+ height:100%;
+ background:#111;
+ padding:20px;
+ overflow:auto;
+ transition:0.4s;
+}
+#cart.open { right:0; }
+input, textarea {
+ width:100%;
+ margin-top:10px;
+ padding:8px;
+ border-radius:5px;
+ border:none;
+}
+</style>
+</head>
+<body>
+<header>DesiCart 🛒</header><div id="cartBtn" onclick="toggleCart()">Cart 🛒</div><div class="products">
+<div class="card">
+<img src="https://via.placeholder.com/200">
+<h3>Premium Shoes</h3>
+<p>₹999</p>
+<button onclick="addToCart('Premium Shoes',999)">Add</button>
+</div><div class="card">
+<img src="https://via.placeholder.com/200">
+<h3>Luxury Watch</h3>
+<p>₹1999</p>
+<button onclick="addToCart('Luxury Watch',1999)">Add</button>
+</div>
+</div><div id="cart">
+<h2>Your Cart</h2>
+<ul id="cartItems"></ul>
+<h3 id="total"></h3><h3>Details</h3>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<textarea id="address" placeholder="Address"></textarea><button onclick="orderWhatsApp()">WhatsApp Order</button> <button onclick="orderEmail()">Email Order</button>
+
+</div><script>
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+function toggleCart(){
+ document.getElementById('cart').classList.toggle('open');
+}
+
+function addToCart(name, price){
+ cart.push({name, price});
+ localStorage.setItem('cart', JSON.stringify(cart));
+ renderCart();
+}
+
+function renderCart(){
+ let list = document.getElementById('cartItems');
+ list.innerHTML='';
+ let total = 0;
+ cart.forEach((item,index)=>{
+  let li=document.createElement('li');
+  li.innerHTML=`${item.name} - ₹${item.price} <button onclick="removeItem(${index})">❌</button>`;
+  list.appendChild(li);
+  total+=item.price;
+ });
+ document.getElementById('total').innerText='Total: ₹'+total;
+}
+
+function removeItem(i){
+ cart.splice(i,1);
+ localStorage.setItem('cart', JSON.stringify(cart));
+ renderCart();
+}
+
+function orderWhatsApp(){
+ let name=document.getElementById('name').value;
+ let phone=document.getElementById('phone').value;
+ let address=document.getElementById('address').value;
+ let msg='Order:%0A';
+ cart.forEach(item=>{
+  msg+=item.name+' - ₹'+item.price+'%0A';
+ });
+ msg+=`%0AName:${name}%0APhone:${phone}%0AAddress:${address}`;
+ window.open(`https://wa.me/91XXXXXXXXXX?text=${msg}`,'_blank');
+}
+
+function orderEmail(){
+ let name=document.getElementById('name').value;
+ let address=document.getElementById('address').value;
+ let msg='Order:\n';
+ cart.forEach(item=>{
+  msg+=item.name+' - ₹'+item.price+'\n';
+ });
+ msg+=`\nName:${name}\nAddress:${address}`;
+ window.location.href=`mailto:your@email.com?subject=Order&body=${msg}`;
+}
+
+renderCart();
+</script></body>
+</html>
